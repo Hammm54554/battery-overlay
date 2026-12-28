@@ -116,20 +116,6 @@ public class MainActivity extends Activity {
     private void buildChips() {
         float d = getResources().getDisplayMetrics().density;
         int gap = Math.round(d * 8f);
-        for (int i = 0; i < Character.COUNT; i++) {
-            final int id = i;
-            StyleChip chip = new StyleChip(this, i, selTheme, Character.NAMES[i]);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(gap);
-            chip.setLayoutParams(lp);
-            chip.setOnClickListener(v -> {
-                selChar = id;
-                applyStyle();
-            });
-            charChips[i] = chip;
-            charRow.addView(chip);
-        }
         for (int m = 0; m < Mascot3D.COUNT; m++) {
             final int id = Mascot3D.BASE + m;
             StyleChip chip = new StyleChip(this, id, selTheme, Mascot3D.NAMES[m]);
@@ -142,6 +128,20 @@ public class MainActivity extends Activity {
                 applyStyle();
             });
             charChips[Character.COUNT + m] = chip;
+            charRow.addView(chip);
+        }
+        for (int i = 0; i < Character.COUNT; i++) {
+            final int id = i;
+            StyleChip chip = new StyleChip(this, i, selTheme, Character.NAMES[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(gap);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                selChar = id;
+                applyStyle();
+            });
+            charChips[i] = chip;
             charRow.addView(chip);
         }
         for (int i = 0; i < FloatArt.THEME_COUNT; i++) {
