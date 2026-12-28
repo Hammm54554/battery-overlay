@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">بطارية عائمة</string>
+    <string name="subtitle">أيقونة صغيرة فوق أي تطبيق، في أعلى الشاشة على اليمين، بنسبة البطارية الحقيقية.</string>
+    <string name="perms_title">محتاجة تلات حاجات منك</string>
+    <string name="perm_overlay">الظهور فوق التطبيقات</string>
+    <string name="perm_battery">الشغل في الخلفية من غير ما يتقفل</string>
+    <string name="perm_notif">الإشعارات (عشان النظام ما يقفلهاش)</string>
+    <string name="btn_start">شغّل الأيقونة</string>
+    <string name="btn_stop">أوقف الأيقونة</string>
+    <string name="state_on">شغالة دلوقتي</string>
+    <string name="state_off">مقفولة</string>
+    <string name="need_overlay_first">لازم تسمح بالظهور فوق التطبيقات الأول</string>
+    <string name="footnote">دي مش أيقونة النظام نفسها — أيقونة عائمة فوق الشاشة، بتفضل ظاهرة وانت في أي تطبيق تاني. تقدر تسحبها لأي مكان.</string>
+    <string name="notif_channel">أيقونة البطارية</string>
+    <string name="notif_channel_desc">إشعار ثابت منخفض الأهمية يخلي الأيقونة شغالة.</string>
+    <string name="notif_text_unknown">جاري القراءة…</string>
+    <string name="notif_charging">جاري الشحن</string>
+    <string name="notif_discharging">على البطارية</string>
+    <string name="action_stop">إيقاف</string>
+</resources>
