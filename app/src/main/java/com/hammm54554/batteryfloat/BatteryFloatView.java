@@ -47,8 +47,10 @@ public class BatteryFloatView extends View {
     }
 
     public void setStyle(int character, int theme) {
+        boolean sizeChanged = Mascot3D.isMascot(character) != Mascot3D.isMascot(this.character);
         this.character = character;
         this.theme = theme;
+        if (sizeChanged) requestLayout();
         invalidate();
     }
 
@@ -76,11 +78,23 @@ public class BatteryFloatView extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        setMeasuredDimension(Math.round(d * FloatArt.W * scale), Math.round(d * FloatArt.H * scale));
+        if (Mascot3D.isMascot(character)) {
+            setMeasuredDimension(Math.round(d * Mascot3D.W * scale), Math.round(d * Mascot3D.H * scale));
+        } else {
+            setMeasuredDimension(Math.round(d * FloatArt.W * scale), Math.round(d * FloatArt.H * scale));
+        }
     }
 
     @Override
     protected void onDraw(android.graphics.Canvas c) {
+        if (Mascot3D.isMascot(character)) {
+            c.save();
+            c.scale(d * scale, d * scale);
+            Mascot3D.draw(c, getContext(), character, level, charging, night, System.currentTimeMillis());
+            c.restore();
+            if (!paused) postInvalidateDelayed(66);
+            return;
+        }
         c.save();
         c.scale(d * scale, d * scale);
         painter.attach(c);

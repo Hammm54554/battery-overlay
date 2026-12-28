@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
 
     private int selChar;
     private int selTheme;
-    private final StyleChip[] charChips = new StyleChip[Character.COUNT];
+    private final StyleChip[] charChips = new StyleChip[Character.COUNT + Mascot3D.COUNT];
     private final StyleChip[] themeChips = new StyleChip[FloatArt.THEME_COUNT];
 
     @Override
@@ -130,6 +130,20 @@ public class MainActivity extends Activity {
             charChips[i] = chip;
             charRow.addView(chip);
         }
+        for (int m = 0; m < Mascot3D.COUNT; m++) {
+            final int id = Mascot3D.BASE + m;
+            StyleChip chip = new StyleChip(this, id, selTheme, Mascot3D.NAMES[m]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(gap);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                selChar = id;
+                applyStyle();
+            });
+            charChips[Character.COUNT + m] = chip;
+            charRow.addView(chip);
+        }
         for (int i = 0; i < FloatArt.THEME_COUNT; i++) {
             final int id = i;
             StyleChip chip = new StyleChip(this, selChar, i, FloatArt.THEME_NAMES[i]);
@@ -148,7 +162,10 @@ public class MainActivity extends Activity {
 
     private void applyStyle() {
         Prefs.setStyle(this, selChar, selTheme);
-        for (int i = 0; i < charChips.length; i++) charChips[i].setSelectedStyle(i == selChar);
+        for (int i = 0; i < charChips.length; i++) {
+            int id = i < Character.COUNT ? i : Mascot3D.BASE + (i - Character.COUNT);
+            charChips[i].setSelectedStyle(id == selChar);
+        }
         for (int i = 0; i < themeChips.length; i++) themeChips[i].setSelectedStyle(i == selTheme);
         preview.setStyle(selChar, selTheme);
         preview.setBattery(72, false);
