@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hammm54554.batteryfloat'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.hammm54554.batteryfloat"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+
+    signingConfigs {
+        fixed {
+            storeFile file("../battery.jks")
+            storePassword "battery2026"
+            keyAlias "battery"
+            keyPassword "battery2026"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
