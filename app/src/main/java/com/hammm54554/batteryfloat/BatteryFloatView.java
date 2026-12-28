@@ -124,6 +124,7 @@ public class BatteryFloatView extends View {
         c.drawRoundRect(rect, radius, radius, stroke);
 
         // percentage
+        text.setTextSize(d * 9.5f);
         String label = level < 0 ? "--" : (pct + "%");
         float tw = text.measureText(label);
         float maxW = innerR - innerL - d * 2f;
