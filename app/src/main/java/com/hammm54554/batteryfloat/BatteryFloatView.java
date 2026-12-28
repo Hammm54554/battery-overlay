@@ -33,7 +33,7 @@ public class BatteryFloatView extends View {
     public BatteryFloatView(Context c, AttributeSet a) {
         super(c, a);
         d = getResources().getDisplayMetrics().density;
-        painter = new AndroidPainter(null);
+        painter = new AndroidPainter();
     }
 
     public void setBattery(int lvl, boolean ch) {
