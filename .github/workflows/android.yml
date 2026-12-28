@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build signed APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          ls -l app/build/outputs/apk/release/
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/battery-overlay.apk
+          ls -l dist/battery-overlay.apk
+
+      - name: Publish release with the APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: بطارية عائمة 0.1.${{ github.run_number }}
+          make_latest: true
+          files: dist/battery-overlay.apk
+          body: |
+            أيقونة بطارية عائمة فوق التطبيقات.
+
+            التحميل: battery-overlay.apk تحت.
+            بعد التثبيت: افتح التطبيق، اسمح بالظهور فوق التطبيقات، وشغّل الأيقونة.
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: battery-overlay-apk
+          path: dist/battery-overlay.apk
