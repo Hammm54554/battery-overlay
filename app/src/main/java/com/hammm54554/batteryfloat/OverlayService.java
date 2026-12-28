@@ -278,7 +278,7 @@ public class OverlayService extends Service {
     private void startForegroundSafely() {
         try {
             Notification n = buildNotification();
-            if (Build.VERSION.SDK_INT >= 29) {
+            if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             } else {
                 startForeground(NOTIF_ID, n);
