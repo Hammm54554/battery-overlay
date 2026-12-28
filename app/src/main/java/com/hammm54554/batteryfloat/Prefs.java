@@ -31,4 +31,24 @@ final class Prefs {
     static void setPos(Context c, int x, int y) {
         sp(c).edit().putInt("x", x).putInt("y", y).apply();
     }
+
+    static int character(Context c) {
+        return sp(c).getInt("character", 0);
+    }
+
+    static int theme(Context c) {
+        return sp(c).getInt("theme", 0);
+    }
+
+    static float scale(Context c) {
+        return sp(c).getFloat("scale", 1f);
+    }
+
+    static void setStyle(Context c, int character, int theme) {
+        sp(c).edit().putInt("character", character).putInt("theme", theme).apply();
+    }
+
+    static void setScale(Context c, float s) {
+        sp(c).edit().putFloat("scale", s).apply();
+    }
 }

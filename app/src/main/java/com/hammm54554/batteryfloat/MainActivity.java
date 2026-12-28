@@ -9,9 +9,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.hammm54554.batteryfloat.art.Character;
+import com.hammm54554.batteryfloat.art.FloatArt;
 
 public class MainActivity extends Activity {
 
@@ -23,6 +28,13 @@ public class MainActivity extends Activity {
     private Button toggleBtn;
     private TextView statusLine;
     private BatteryFloatView preview;
+    private LinearLayout charRow;
+    private LinearLayout themeRow;
+
+    private int selChar;
+    private int selTheme;
+    private final StyleChip[] charChips = new StyleChip[Character.COUNT];
+    private final StyleChip[] themeChips = new StyleChip[FloatArt.THEME_COUNT];
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,7 +47,14 @@ public class MainActivity extends Activity {
         toggleBtn = findViewById(R.id.toggleBtn);
         statusLine = findViewById(R.id.statusLine);
         preview = findViewById(R.id.preview);
-        preview.setBattery(72, false);
+        charRow = findViewById(R.id.charRow);
+        themeRow = findViewById(R.id.themeRow);
+
+        selChar = Prefs.character(this);
+        selTheme = Prefs.theme(this);
+
+        buildChips();
+        applyStyle();
 
         overlayBtn.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT < 23) return;
@@ -94,6 +113,55 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void buildChips() {
+        float d = getResources().getDisplayMetrics().density;
+        int gap = Math.round(d * 8f);
+        for (int i = 0; i < Character.COUNT; i++) {
+            final int id = i;
+            StyleChip chip = new StyleChip(this, i, selTheme, Character.NAMES[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(gap);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                selChar = id;
+                applyStyle();
+            });
+            charChips[i] = chip;
+            charRow.addView(chip);
+        }
+        for (int i = 0; i < FloatArt.THEME_COUNT; i++) {
+            final int id = i;
+            StyleChip chip = new StyleChip(this, selChar, i, FloatArt.THEME_NAMES[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(gap);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                selTheme = id;
+                applyStyle();
+            });
+            themeChips[i] = chip;
+            themeRow.addView(chip);
+        }
+    }
+
+    private void applyStyle() {
+        Prefs.setStyle(this, selChar, selTheme);
+        for (int i = 0; i < charChips.length; i++) charChips[i].setSelectedStyle(i == selChar);
+        for (int i = 0; i < themeChips.length; i++) themeChips[i].setSelectedStyle(i == selTheme);
+        preview.setStyle(selChar, selTheme);
+        preview.setBattery(72, false);
+        if (Prefs.enabled(this)) {
+            Intent i = new Intent(this, OverlayService.class);
+            i.setAction(OverlayService.ACTION_REFRESH);
+            try {
+                startService(i);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -123,7 +191,7 @@ public class MainActivity extends Activity {
         overlayBtn.setText(getString(R.string.perm_overlay) + (overlay ? "  ✓" : "  —"));
         optBtn.setText(getString(R.string.perm_battery) + (opt ? "  ✓" : "  —"));
         notifBtn.setText(getString(R.string.perm_notif) + (notif ? "  ✓" : "  —"));
-        notifBtn.setVisibility(Build.VERSION.SDK_INT >= 33 ? android.view.View.VISIBLE : android.view.View.GONE);
+        notifBtn.setVisibility(Build.VERSION.SDK_INT >= 33 ? View.VISIBLE : View.GONE);
 
         toggleBtn.setText(running ? R.string.btn_stop : R.string.btn_start);
         statusLine.setText(running ? R.string.state_on : R.string.state_off);

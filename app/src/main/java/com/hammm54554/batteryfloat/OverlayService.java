@@ -24,6 +24,7 @@ public class OverlayService extends Service {
 
     public static final String ACTION_START = "com.hammm54554.batteryfloat.START";
     public static final String ACTION_STOP = "com.hammm54554.batteryfloat.STOP";
+    public static final String ACTION_REFRESH = "com.hammm54554.batteryfloat.REFRESH";
 
     private static final String CHANNEL_ID = "battery_float";
     private static final int NOTIF_ID = 7;
@@ -34,6 +35,14 @@ public class OverlayService extends Service {
     private int level = -1;
     private boolean charging = false;
     private float density = 2f;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable nightTick = new Runnable() {
+        @Override
+        public void run() {
+            if (view != null) view.setNight(isNight());
+            handler.postDelayed(this, 5 * 60 * 1000L);
+        }
+    };
 
     private final BroadcastReceiver batteryRx = new BroadcastReceiver() {
         @Override
@@ -60,6 +69,7 @@ public class OverlayService extends Service {
         startForegroundSafely();
         readBattery(registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
         addOverlay();
+        handler.post(nightTick);
 
         IntentFilter bf = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(batteryRx, bf, Context.RECEIVER_NOT_EXPORTED);
@@ -80,12 +90,18 @@ public class OverlayService extends Service {
             return START_NOT_STICKY;
         }
         Prefs.setEnabled(this, true);
+        if (intent != null && ACTION_REFRESH.equals(intent.getAction())) {
+            applyStyle();
+            return START_STICKY;
+        }
         if (view == null) addOverlay();
+        else applyStyle();
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
+        handler.removeCallbacks(nightTick);
         try {
             unregisterReceiver(batteryRx);
         } catch (Exception ignored) {
@@ -122,6 +138,9 @@ public class OverlayService extends Service {
         if (wm == null) return;
 
         view = new BatteryFloatView(this);
+        view.setStyle(Prefs.character(this), Prefs.theme(this));
+        view.setScale(Prefs.scale(this));
+        view.setNight(isNight());
         view.setBattery(level, charging);
 
         int type = Build.VERSION.SDK_INT >= 26
@@ -139,8 +158,8 @@ public class OverlayService extends Service {
         lp.gravity = Gravity.TOP | Gravity.LEFT;
 
         DisplayMetrics dm = getResources().getDisplayMetrics();
-        int viewW = Math.round(density * 58f);
-        int viewH = Math.round(density * 68f);
+        int viewW = Math.round(density * 58f * Prefs.scale(this));
+        int viewH = Math.round(density * 68f * Prefs.scale(this));
         int savedX = Prefs.x(this);
         int savedY = Prefs.y(this);
         lp.x = savedX == Integer.MIN_VALUE ? dm.widthPixels - viewW - Math.round(density * 2f) : savedX;
@@ -155,6 +174,27 @@ public class OverlayService extends Service {
             Prefs.setEnabled(this, false);
             stopSelf();
         }
+    }
+
+    /** Apply the character, background and night mode picked in the app. */
+    private void applyStyle() {
+        if (view == null) return;
+        view.setStyle(Prefs.character(this), Prefs.theme(this));
+        view.setScale(Prefs.scale(this));
+        view.setNight(isNight());
+        if (wm != null && lp != null) {
+            try {
+                wm.updateViewLayout(view, lp);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** Sleepy face between 22:00 and 06:00, when it is not charging. */
+    private static boolean isNight() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+        return h >= 22 || h < 6;
     }
 
     private int statusBarHeight() {
@@ -203,6 +243,7 @@ public class OverlayService extends Service {
                 }
                 case MotionEvent.ACTION_UP:
                     if (moved) Prefs.setPos(OverlayService.this, lp.x, lp.y);
+                    else if (view != null) view.react();
                     return true;
                 default:
                     return false;

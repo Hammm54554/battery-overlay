@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">بطارية عائمة</string>
     <string name="subtitle">أيقونة صغيرة فوق أي تطبيق، في أعلى الشاشة على اليمين، بنسبة البطارية الحقيقية.</string>
+    <string name="pick_character">اختار الشخصية</string>
+    <string name="pick_background">اختار الخلفية</string>
     <string name="perms_title">محتاجة تلات حاجات منك</string>
     <string name="perm_overlay">الظهور فوق التطبيقات</string>
     <string name="perm_battery">الشغل في الخلفية من غير ما يتقفل</string>
@@ -11,7 +13,7 @@
     <string name="state_on">شغالة دلوقتي</string>
     <string name="state_off">مقفولة</string>
     <string name="need_overlay_first">لازم تسمح بالظهور فوق التطبيقات الأول</string>
-    <string name="footnote">دي مش أيقونة النظام نفسها — أيقونة عائمة فوق الشاشة، بتفضل ظاهرة وانت في أي تطبيق تاني. تقدر تسحبها لأي مكان.</string>
+    <string name="footnote">دي مش أيقونة النظام نفسها — أيقونة عائمة فوق الشاشة، بتفضل ظاهرة وانت في أي تطبيق تاني. تقدر تسحبها لأي مكان، وتدوس عليها تتفاعل معاك. الشخصية والخلفية بيتغيروا في أي وقت من هنا، والأيقونة بتتغير على طول.</string>
     <string name="notif_channel">أيقونة البطارية</string>
     <string name="notif_channel_desc">إشعار ثابت منخفض الأهمية يخلي الأيقونة شغالة.</string>
     <string name="notif_text_unknown">جاري القراءة…</string>

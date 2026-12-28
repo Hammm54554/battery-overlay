@@ -1,33 +1,38 @@
-# بطارية عائمة — floating battery icon
+# بطارية عائمة — Battery Float (Android)
 
-Small Android app that draws a battery indicator over other apps: a tiny pill
-with the real percentage and charging state, and a little character hanging
-from it that swings, climbs while charging and droops when low.
+أيقونة صغيرة عائمة فوق كل التطبيقات في أعلى الشاشة على اليمين، بتعرض نسبة البطارية الحقيقية،
+ومعاها شخصية كرتونية متعلقة في البطارية بتتحرك حسب النسبة والشحن.
 
-- Overlay window (`SYSTEM_ALERT_WINDOW`), draggable, position remembered.
-- Foreground service with a low-priority ongoing notification so Android keeps it alive.
-- Battery read from the `ACTION_BATTERY_CHANGED` broadcast — no polling, no wake locks.
-- First-run screen opens the overlay permission and the battery-optimisation exemption.
-- Arabic, RTL. No ads, no network permission, no analytics.
+## إيه اللي في النسخة 0.2
 
-## Build
+- **٧ شخصيات**: كرتون، فرعون، قطة، عصفور، روبوت، جعران، بطاطس.
+- **٧ خلفيات (ستايلات)**: نيون، ذهب، حبّة، حديد، فضاء، ورق، حبر — كل واحدة بتغيّر شكل الإطار والوهج واللون، مش بس اللون.
+- **حركة حسب الحالة**: بتتأرجح وهي ماشية، بتتسلق وتتشد لما تشحن، بتدلدل وتبقى حزينة تحت ١٥٪، بتحتفل عند ١٠٠٪، وبتنام بالليل (١٠ مساءً – ٦ صباحاً) وبتبقى عينيها مقفولة و Zzz.
+- **التفاعل باللمس**: دوس على الأيقونة تتشقلب وتضحك.
+- **السحب**: اسحبها لأي مكان على الشاشة، والمكان بيتحفظ.
+- خفيفة على البطارية: مفيش أي polling، بترسم ~١٥ إطار في الثانية بس، والحركة بتقف لما الشاشة تقفل.
 
-Every push to `main` builds a signed APK in GitHub Actions and attaches it to a
-release: `dist/battery-overlay.apk` / the release asset.
+## التثبيت
 
-Locally: `gradle assembleRelease` (AGP 8.5.2, Gradle 8.7, JDK 17).
+1. حمّل `battery-overlay.apk` من آخر Release.
+2. ثبّتها (هيطلب السماح بالتثبيت من مصدر غير معروف، عادي).
+3. افتح التطبيق، واضغط على التلات أزرار بتوع السماح: الظهور فوق التطبيقات، الشغل في الخلفية، الإشعارات.
+4. اضغط **شغّل الأيقونة**.
 
-## Signing
+## التغيير
 
-`battery.jks` is committed so every build shares one signature and updates
-install over each other. Alias `battery`, store/key password `battery2026`,
-SHA-1 `C4:12:A1:EB:0C:22:C6:C0:D9:86:F9:22:0B:8E:2B:45:BD:15:03:E7`.
-It is a utility-app key for sideloading and the Play upload path later; rotate
-it and keep the new one in the Instinct vault before the first Play upload.
+من التطبيق نفسه: صف **اختار الشخصية** وصف **اختار الخلفية**، أي دوسة بتتطبق على الأيقونة الشغالة على طول.
 
-## Limits
+## البناء
 
-- It cannot replace the system status-bar battery icon; that needs root. This is
-  an overlay drawn on top of the screen.
-- Some OEM skins (MIUI, ColorOS) kill background services more aggressively; the
-  battery-optimisation exemption in the app is what keeps it running.
+GitHub Actions: كل push على `main` بيبني APK موقّع وينشره في Release جديد
+(`.github/workflows/ci.yml`). الـ keystore في `battery.jks` للتجربة بس — لازم يتغير قبل النشر على Google Play.
+
+## الكود
+
+- `art/FloatArt.java` — الإطار والنسبة وكل الستايلات.
+- `art/Character.java` — الشخصيات السبع وحركتها.
+- `art/Painter.java` — واجهة الرسم، بتتنفذ على Android Canvas (`AndroidPainter`) وعلى AWT للـ preview (`preview/`).
+- `BatteryFloatView.java` — الـ View العائم.
+- `OverlayService.java` — الفورجراوند سيرفس + قراءة البطارية + السحب + اللمس.
+- `MainActivity.java` — شاشة الاختيار والصلاحيات.
